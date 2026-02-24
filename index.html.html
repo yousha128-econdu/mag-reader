@@ -1,159 +1,1153 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Akhyear's Universal Reader</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
-  
-  <style>
-    /* The paint to make it beautiful and easy on your eyes */
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f0f4f8;
-      padding: 30px;
-    }
-    .magic-box {
-      max-width: 800px;
-      margin: 0 auto;
-      background-color: white;
-      padding: 40px;
-      border-radius: 12px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    }
-    h2 {
-      color: #2c3e50;
-      margin-bottom: 5px;
-    }
-    .instruction-text {
-      color: #555;
-      font-size: 16px;
-      margin-bottom: 20px;
-    }
-    .input-group {
-      margin-bottom: 20px;
-    }
-    .input-group label {
-      display: block;
-      font-weight: bold;
-      margin-bottom: 8px;
-      color: #333;
-    }
-    /* Making the boxes big and easy to click */
-    input[type="text"], input[type="number"] {
-      padding: 12px;
-      font-size: 16px;
-      width: 100%;
-      box-sizing: border-box;
-      border: 2px solid #ccc;
-      border-radius: 6px;
-    }
-    input[type="number"] {
-      width: 150px;
-    }
-    button {
-      padding: 14px 28px;
-      font-size: 18px;
-      background-color: #27ae60;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: bold;
-      width: 100%;
-    }
-    button:hover {
-      background-color: #219150;
-    }
-    /* The final reading space */
-    .reading-area {
-      margin-top: 30px;
-      white-space: pre-wrap; 
-      line-height: 1.8;
-      font-size: 18px;
-      color: #222;
-      background-color: #fafafa;
-      padding: 20px;
-      border-radius: 8px;
-      border: 1px solid #ddd;
-    }
-  </style>
+    <title>GAC Reviewer Toolkit</title>
+    
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
+    <link rel="icon" type="image/png" href="favicon.png?v=5.0">
+    <link rel="shortcut icon" type="image/png" href="favicon.png?v=5.0">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           DYNAMIC THEME VARIABLES (SMOOTH UI)
+           ========================================= */
+        :root {
+            /* BRAND COLORS (Never Change) */
+            --mcn-navy-brand: #0A2342;
+            --mcn-blue-brand: #0056b3;
+            --quillbot-green: #49c35a;      /* QUILLBOT GREEN */
+            --quillbot-green-hover: #3da34a; /* QUILLBOT HOVER */
+            --success-green-brand: #059669;
+            --joyful-orange-brand: #f59e0b;
+            --danger-red: #ef4444;
+
+            /* LIGHT THEME (Default) */
+            --bg-gradient-start: #f1f5f9;
+            --bg-gradient-end: #e2e8f0;
+            --header-bg-start: #0A2342;
+            --header-bg-end: #003b82;
+            
+            --white: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #475569;
+            --heading-color: #0A2342;
+            --accent-blue: #0056b3;
+            --border-light: #e2e8f0;
+            
+            --input-bg: #f8fafc;
+            --card-header-bg: #f8fafc;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --badge-bg: #f0f9ff;
+            
+            --rule-bg: #f8fafc;
+            --table-th-bg: #fef3c7;
+            --table-th-text: #92400e;
+            --table-footer-bg: #fffbeb;
+            --disclaimer-bg: rgba(254, 243, 199, 0.6);
+            
+            --val-high-bg: #f0fdf4; --val-high-text: #064e3b;
+            --val-mid-bg: #fffbeb;  --val-mid-text: #78350f;
+            --val-low-bg: #fef2f2;  --val-low-text: #7f1d1d;
+            --val-done-bg: #f0f9ff;
+            
+            --link-hover-bg: #f0f9ff;
+
+            --shadow-soft: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --shadow-float: 0 20px 40px -10px rgba(0, 86, 179, 0.1), 0 10px 20px -5px rgba(0, 0, 0, 0.04);
+            --drawer-shadow: -15px 0 40px rgba(0, 0, 0, 0.08);
+            --drawer-shadow-left: 15px 0 40px rgba(0, 0, 0, 0.08);
+        }
+
+        /* DARK THEME OVERRIDES */
+        [data-theme="dark"] {
+            --bg-gradient-start: #0f172a;
+            --bg-gradient-end: #020617;
+            --header-bg-start: #0f172a;
+            --header-bg-end: #1e293b;
+            
+            --white: #1e293b;
+            --text-dark: #f8fafc;
+            --text-muted: #cbd5e1;
+            --heading-color: #bae6fd;
+            --accent-blue: #38bdf8;
+            --border-light: #334155;
+            
+            --input-bg: #0f172a;
+            --card-header-bg: #0f172a;
+            --glass-bg: rgba(30, 41, 59, 0.95);
+            --badge-bg: #0f172a;
+            
+            --rule-bg: #0f172a;
+            --table-th-bg: #451a03;
+            --table-th-text: #fde68a;
+            --table-footer-bg: #291505;
+            --disclaimer-bg: rgba(69, 26, 3, 0.4);
+            
+            --val-high-bg: #064e3b; --val-high-text: #a7f3d0;
+            --val-mid-bg: #78350f;  --val-mid-text: #fde68a;
+            --val-low-bg: #7f1d1d;  --val-low-text: #fecaca;
+            --val-done-bg: #082f49;
+            
+            --link-hover-bg: #0f172a;
+
+            --shadow-soft: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+            --shadow-float: 0 20px 40px -10px rgba(0, 0, 0, 0.5), 0 10px 20px -5px rgba(0, 0, 0, 0.4);
+            --drawer-shadow: -15px 0 40px rgba(0, 0, 0, 0.5);
+            --drawer-shadow-left: 15px 0 40px rgba(0, 0, 0, 0.5);
+        }
+
+        /* GLOBALS & SMOOTH TRANSITIONS */
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            margin: 0; padding: 50px 20px;
+            color: var(--text-dark); min-height: 100vh; position: relative; overflow-x: hidden;
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+            letter-spacing: 0.5px; word-spacing: 2.5px; line-height: 1.8;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+
+        /* Force smooth transitions on containers */
+        .container, .header, .setup-grid, .impact-card, .card-header, .card-body, .eval-board, .eval-row, 
+        input, select, textarea, .rubric-panel, .ai-panel, .auth-suite, .about-developer, .rubric-rule, 
+        .ai-table th, .ai-table td, .progress-sticky {
+            transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        /* THE CIRCULAR THEME TOGGLE BUTTON */
+        .theme-toggle {
+            position: fixed; top: 30px; right: 30px;
+            width: 52px; height: 52px; padding: 0;
+            background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px);
+            border: 1px solid var(--border-light); color: var(--mcn-navy-brand);
+            border-radius: 50%; cursor: pointer;
+            font-size: 22px; z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); 
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .theme-toggle:hover { background: #ffffff; transform: scale(1.1) rotate(15deg); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        [data-theme="dark"] .theme-toggle { background: rgba(15, 23, 42, 0.9); border-color: rgba(255, 255, 255, 0.1); color: #f8fafc; }
+        [data-theme="dark"] .theme-toggle:hover { background: #1e293b; transform: scale(1.1) rotate(-15deg); }
+
+        /* LAYOUT & CARDS */
+        .container { max-width: 1050px; margin: 0 auto; background: var(--white); border-radius: 32px; box-shadow: var(--shadow-float); overflow: visible; border: 1px solid var(--border-light); }
+        
+        .header { background: linear-gradient(135deg, var(--header-bg-start) 0%, var(--header-bg-end) 100%); padding: 55px 20px; text-align: center; color: #ffffff; border-bottom: 6px solid #38bdf8; border-radius: 32px 32px 0 0; position: relative; overflow: hidden; }
+        .header::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(56,189,248,0.15) 0%, transparent 60%); pointer-events: none; }
+        .logo-container { background: #ffffff; padding: 22px 45px; display: inline-block; border-radius: 24px; box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.2); margin-bottom: 25px; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; z-index: 2; }
+        .logo-container:hover { transform: translateY(-5px) scale(1.02); }
+        .logo-img { max-width: 250px; height: auto; display: block; }
+        .header h1 { margin: 0; font-size: 38px; font-weight: 800; letter-spacing: -0.5px; position: relative; z-index: 2; word-spacing: 3px; color: #ffffff; }
+        .header p { margin: 12px 0 0; opacity: 0.9; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; font-size: 13px; color: #bae6fd; position: relative; z-index: 2; word-spacing: 3px; }
+
+        .setup-grid { padding: 45px 50px; background: var(--white); display: grid; grid-template-columns: 1fr 130px 110px 160px; gap: 20px; align-items: flex-end; border-bottom: 1px solid var(--border-light); }
+        .field-group label { display: block; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; word-spacing: 3px; margin-bottom: 12px; color: var(--accent-blue); }
+        input, select { width: 100%; padding: 18px 20px; border: 2px solid var(--border-light); border-radius: 16px; font-size: 16px; background: var(--input-bg); box-sizing: border-box; color: var(--text-dark); font-weight: 600; font-family: inherit; letter-spacing: 0.5px; word-spacing: 2px; }
+        input:focus, select:focus { border-color: #38bdf8; outline: none; background: var(--white); box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.15); transform: translateY(-2px); }
+
+        .btn-primary { background: linear-gradient(135deg, var(--mcn-blue-brand), #2563eb); color: #ffffff; border: none; padding: 18px; border-radius: 16px; font-weight: 800; font-size: 15px; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1.5px; word-spacing: 3px; width: 100%; box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.3); font-family: inherit; }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 25px -5px rgba(37, 99, 235, 0.4); }
+
+        .btn-download-draft { background: linear-gradient(135deg, #6366f1, var(--auth-purple-brand)); color: #ffffff; border: none; padding: 18px; border-radius: 16px; font-weight: 800; font-size: 15px; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); text-transform: uppercase; letter-spacing: 1.5px; word-spacing: 3px; width: 100%; box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.3); font-family: inherit; }
+        .btn-download-draft:hover { transform: translateY(-3px); box-shadow: 0 15px 25px -5px rgba(99, 102, 241, 0.4); }
+
+        #displayArea { padding: 50px; }
+
+        @keyframes gentleFadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .animated-entry { animation: gentleFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        .onboarding-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; margin-top: 45px; text-align: left; }
+        .onboard-card { background: var(--white); padding: 40px; border-radius: 24px; border: 1px solid var(--border-light); box-shadow: var(--shadow-soft); transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .onboard-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, var(--mcn-blue-brand), #38bdf8); opacity: 0; transition: 0.3s; }
+        .onboard-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-float); }
+        .onboard-card:hover::before { opacity: 1; }
+        .onboard-card h4 { margin: 0 0 20px 0; color: var(--heading-color); font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 12px; letter-spacing: 0.2px; word-spacing: 1.5px; }
+        .onboard-card ul, .onboard-card ol { margin: 0; padding-left: 22px; color: var(--text-muted); font-size: 15px; line-height: 1.85; letter-spacing: 0.4px; word-spacing: 1.5px; }
+        .onboard-card li { margin-bottom: 15px; }
+        .onboard-card li strong { color: var(--text-dark); font-weight: 700; word-spacing: 3px; }
+
+        /* PREMIUM IMPACT CARDS */
+        .impact-card { background: var(--white); border-radius: 24px; margin-bottom: 35px; border: 1px solid var(--border-light); border-top: 6px solid var(--accent-blue); box-shadow: var(--shadow-soft); overflow: hidden; }
+        .impact-card:hover { box-shadow: var(--shadow-float); transform: translateY(-4px); border-color: var(--accent-blue); }
+        
+        .card-header { background: var(--card-header-bg); padding: 25px 35px; border-bottom: 1px solid var(--border-light); border-left: 5px solid var(--accent-blue); }
+        .card-body { padding: 30px 35px; background: var(--white); border-left: 5px solid transparent; }
+        .impact-card:hover .card-body { border-left-color: var(--success-green-brand); }
+
+        .card-label { font-size: 17.5px; font-weight: 700; color: var(--heading-color); line-height: 1.7; margin: 0; letter-spacing: 0.5px; word-spacing: 3px; }
+        .card-label::before { content: '📌 APPLICATION QUESTION'; display: block; font-size: 11px; font-weight: 800; color: var(--accent-blue); text-transform: uppercase; letter-spacing: 2.5px; margin-bottom: 12px; opacity: 0.9; word-spacing: 3px; }
+        
+        .card-value { font-size: 17px; line-height: 2.1; color: var(--text-dark); white-space: pre-wrap; font-weight: 400; letter-spacing: 0.6px; word-spacing: 4px; padding: 0 10px; position: relative; }
+        .card-value::before { content: '📝 APPLICANT RESPONSE'; display: block; font-size: 11px; font-weight: 800; color: var(--success-green-brand); text-transform: uppercase; letter-spacing: 2.5px; margin-bottom: 15px; opacity: 0.9; word-spacing: 3px; }
+
+        .card-value a { color: var(--accent-blue); text-decoration: none; font-weight: 600; border-bottom: 2px solid #bae6fd; padding-bottom: 2px; letter-spacing: 0.5px; word-spacing: normal; }
+        .card-value a:hover { color: var(--heading-color); border-bottom-color: var(--heading-color); background: var(--link-hover-bg); }
+
+        /* OFFICIAL QUILLBOT GREEN UI COMPONENT */
+        .auth-suite { background: linear-gradient(135deg, var(--input-bg), var(--white)); border: 1px solid var(--border-light); border-left: 6px solid var(--quillbot-green); padding: 35px 40px; border-radius: 24px; margin: 10px 50px 40px 50px; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow-soft); display: none; }
+        .auth-text h3 { margin: 0 0 8px 0; color: var(--quillbot-green); font-size: 22px; font-weight: 800; letter-spacing: -0.2px; word-spacing: 1.5px; }
+        .auth-text p { margin: 0; color: var(--text-muted); font-size: 15px; letter-spacing: 0.3px; word-spacing: 1.5px; }
+        .btn-auth { background: var(--quillbot-green); color: #ffffff; border: none; padding: 16px 28px; border-radius: 16px; font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1.5px; word-spacing: 3px; box-shadow: 0 8px 15px -5px rgba(73, 195, 90, 0.3); font-family: inherit; }
+        .btn-auth:hover { background: var(--quillbot-green-hover); transform: translateY(-3px); box-shadow: 0 12px 20px -5px rgba(73, 195, 90, 0.4); }
+
+        .nav-buttons { display: flex; justify-content: space-between; margin: 0 50px 40px 50px; padding-top: 35px; border-top: 1px solid var(--border-light); display: none; }
+        .nav-btn { background: var(--white); color: var(--text-dark); border: 2px solid var(--border-light); padding: 16px 35px; border-radius: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s ease; width: 48%; text-transform: uppercase; letter-spacing: 1.5px; word-spacing: 3px; box-shadow: var(--shadow-soft); font-family: inherit; }
+        .nav-btn:hover { border-color: var(--text-muted); transform: translateY(-2px); box-shadow: var(--shadow-float); }
+
+        /* THE EVALUATION BOARD */
+        .eval-board { background: var(--white); padding: 0 50px 50px 50px; border-radius: 32px; margin: 0 50px 50px 50px; display: none; border: 1px solid var(--border-light); box-shadow: var(--shadow-soft); position: relative; overflow: hidden; }
+        
+        .progress-sticky { position: sticky; top: 0; background: var(--glass-bg); backdrop-filter: blur(10px); padding: 25px 0; z-index: 5; border-bottom: 1px solid var(--border-light); margin-bottom: 30px; }
+        .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .progress-title { margin: 0; color: var(--heading-color); font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+        .progress-count { font-size: 14px; font-weight: 800; color: var(--accent-blue); background: var(--badge-bg); padding: 6px 12px; border-radius: 10px; letter-spacing: 1px; }
+        .progress-track { width: 100%; height: 10px; background: var(--border-light); border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-blue), var(--success-green-brand)); width: 0%; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        .eval-category-title { color: var(--heading-color); font-size: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; word-spacing: 3px; margin: 45px 0 20px 0; padding-bottom: 10px; border-bottom: 2px dashed var(--border-light); display: flex; align-items: center; gap: 10px; }
+        .eval-category-title::before { content: ''; display: inline-block; width: 12px; height: 12px; background: #38bdf8; border-radius: 50%; }
+
+        .eval-row { background: var(--input-bg); border: 1px solid var(--border-light); border-radius: 20px; padding: 25px 30px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 15px; position: relative; }
+        .eval-row:hover { border-color: var(--accent-blue); box-shadow: var(--shadow-soft); transform: translateY(-2px); }
+        .eval-q-text { font-size: 16px; font-weight: 700; color: var(--text-dark); line-height: 1.8; letter-spacing: 0.5px; word-spacing: 2px; }
+        
+        .eval-input { width: 100%; max-width: 500px; padding: 15px 20px; border: 2px solid var(--border-light); border-radius: 12px; font-size: 15px; font-weight: 600; color: var(--text-dark); background: var(--white); transition: all 0.3s ease; cursor: pointer; letter-spacing: 0.5px; word-spacing: 2px; appearance: none; }
+        .eval-input:focus { border-color: #38bdf8; outline: none; box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15); }
+        
+        .eval-input.val-high { border-color: var(--success-green-brand); background: var(--val-high-bg); color: var(--val-high-text); }
+        .eval-input.val-mid { border-color: var(--warning-yellow); background: var(--val-mid-bg); color: var(--val-mid-text); }
+        .eval-input.val-low { border-color: var(--danger-red); background: var(--val-low-bg); color: var(--val-low-text); }
+        .eval-input.val-done { border-color: var(--accent-blue); background: var(--val-done-bg); }
+
+        .eval-textarea { width: 100%; height: 110px; padding: 15px 20px; border: 2px solid var(--border-light); border-radius: 12px; font-size: 15px; font-family: inherit; background: var(--white); transition: 0.3s; resize: vertical; line-height: 1.8; letter-spacing: 0.5px; word-spacing: 2.5px; color: var(--text-dark); }
+        .eval-textarea:focus { border-color: #38bdf8; outline: none; box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15); }
+        .eval-textarea.val-done { border-color: var(--accent-blue); background: var(--val-done-bg); }
+
+        .btn-copy { background: linear-gradient(135deg, var(--success-green-brand), #047857); color: #ffffff; border: none; padding: 22px; border-radius: 16px; font-weight: 800; cursor: pointer; width: 100%; text-transform: uppercase; letter-spacing: 1.5px; word-spacing: 3px; box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.3); margin-top: 35px; font-size: 16px; font-family: inherit; }
+        .btn-copy:hover { transform: translateY(-3px); box-shadow: 0 15px 25px -5px rgba(16, 185, 129, 0.4); }
+
+        .btn-draft { background: linear-gradient(135deg, var(--joyful-orange-brand), #d97706); color: #ffffff; border: none; padding: 22px; border-radius: 16px; font-weight: 800; cursor: pointer; width: 100%; text-transform: uppercase; letter-spacing: 1.5px; word-spacing: 3px; margin-top: 15px; box-shadow: 0 10px 20px -5px rgba(245, 158, 11, 0.3); font-size: 16px; font-family: inherit; position: relative; overflow: hidden; }
+        .btn-draft:hover { transform: translateY(-3px); box-shadow: 0 15px 25px -5px rgba(245, 158, 11, 0.4); }
+        
+        @keyframes successPulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); background: var(--success-green-brand); } 100% { transform: scale(1); } }
+        .btn-reward-anim { animation: successPulse 0.5s ease; background: linear-gradient(135deg, var(--success-green-brand), #047857) !important; color: white !important; }
+
+        .btn-pdf { background: linear-gradient(135deg, var(--danger-red), #b91c1c); color: #ffffff; border: none; padding: 22px; border-radius: 16px; font-weight: 800; cursor: pointer; width: 100%; text-transform: uppercase; letter-spacing: 1.5px; word-spacing: 3px; margin-top: 15px; box-shadow: 0 10px 20px -5px rgba(239, 68, 68, 0.3); font-size: 16px; font-family: inherit; }
+        .btn-pdf:hover { transform: translateY(-3px); box-shadow: 0 15px 25px -5px rgba(239, 68, 68, 0.4); }
+
+        .empty-state { text-align: center; padding: 60px 20px 60px 20px; color: var(--text-muted); }
+        .empty-state h3 { font-size: 34px; color: var(--heading-color); margin-bottom: 15px; font-weight: 800; letter-spacing: -0.5px; word-spacing: 3px; }
+        .empty-state p { font-size: 18px; line-height: 1.8; max-width: 650px; margin: 0 auto; color: var(--text-muted); letter-spacing: 0.5px; word-spacing: 2.5px; }
+        .joyful-emoji { font-size: 54px; margin-bottom: 20px; display: block; animation: gentleFadeIn 1s ease forwards; }
+
+        /* DRAWERS */
+        .btn-toggle-rubric { position: fixed; right: -5px; top: 50%; transform: translateY(-50%); background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: white; padding: 18px 25px 18px 20px; border-radius: 20px 0 0 20px; border: none; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: -5px 5px 20px rgba(109, 40, 217, 0.25); z-index: 1000; transition: 0.3s ease; text-transform: uppercase; letter-spacing: 2px; word-spacing: 3px; writing-mode: vertical-rl; text-orientation: mixed; font-family: inherit; }
+        .btn-toggle-rubric:hover { padding-right: 35px; background: #5b21b6; }
+        .rubric-panel { position: fixed; top: 0; right: -750px; width: 700px; height: 100vh; background: var(--white); box-shadow: var(--drawer-shadow); z-index: 1001; transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1); overflow-y: auto; border-left: 1px solid var(--border-light); }
+        .rubric-panel.open { right: 0; }
+
+        .btn-toggle-ai { position: fixed; left: -5px; top: 50%; transform: translateY(-50%); background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 18px 20px 18px 25px; border-radius: 0 20px 20px 0; border: none; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 5px 5px 20px rgba(217, 119, 6, 0.25); z-index: 1000; transition: 0.3s ease; text-transform: uppercase; letter-spacing: 2px; word-spacing: 3px; writing-mode: vertical-rl; text-orientation: mixed; font-family: inherit; }
+        .btn-toggle-ai:hover { padding-left: 35px; background: #b45309; }
+        .ai-panel { position: fixed; top: 0; left: -750px; width: 700px; height: 100vh; background: var(--white); box-shadow: var(--drawer-shadow-left); z-index: 1001; transition: left 0.4s cubic-bezier(0.16, 1, 0.3, 1); overflow-y: auto; border-right: 1px solid var(--border-light); }
+        .ai-panel.open { left: 0; }
+
+        .drawer-header { color: #ffffff; padding: 35px; position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; }
+        .rubric-header { background: linear-gradient(135deg, var(--mcn-navy-brand), var(--mcn-blue-brand)); }
+        .ai-header { background: linear-gradient(135deg, #d97706, #b45309); }
+        .drawer-header h2 { margin: 0; font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; word-spacing: 3px; line-height: 1.6; }
+        .close-drawer { background: none; border: none; color: white; font-size: 32px; cursor: pointer; transition: 0.2s; padding: 0; line-height: 1; }
+        .close-drawer:hover { color: #cbd5e1; transform: scale(1.1); }
+        
+        .rubric-content { padding: 40px 35px; color: var(--text-dark); }
+        .rubric-section { margin-bottom: 40px; border-bottom: 1px solid var(--border-light); padding-bottom: 25px; }
+        .rubric-section h4 { color: var(--heading-color); font-size: 19px; margin: 0 0 20px 0; text-transform: uppercase; letter-spacing: 1.5px; word-spacing: 3px; border-left: 5px solid var(--accent-blue); padding-left: 12px; font-weight: 800; }
+        
+        .ai-section h4 { color: #92400e; border-left-color: #f59e0b; }
+        [data-theme="dark"] .ai-section h4 { color: #fde68a; }
+        .ai-rule { border-left-color: #fde68a !important; }
+
+        .rubric-rule { background: var(--rule-bg); padding: 20px; border-radius: 12px; margin-bottom: 15px; border: 1px solid var(--border-light); border-left: 4px solid #38bdf8; }
+        .rubric-rule p { margin: 0 0 10px 0; font-size: 14px; line-height: 1.8; letter-spacing: 0.5px; word-spacing: 2.5px; }
+        .rubric-rule p:last-child { margin-bottom: 0; }
+        
+        .score-badge { font-weight: 800; padding: 4px 10px; border-radius: 6px; display: inline-block; margin-right: 10px; color: white; min-width: 65px; text-align: center; font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; word-spacing: 2px; }
+        .s5 { background: #10b981; } 
+        .s4 { background: #34d399; color: #064e3b; } 
+        .s3 { background: #fbbf24; color: #78350f; } 
+        .s2 { background: #f87171; color: #7f1d1d; } 
+        .s1 { background: #dc2626; } 
+        .s-yn { background: var(--auth-purple-brand); } 
+
+        .ai-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; margin-bottom: 20px; background: var(--white); border-radius: 12px; overflow: hidden; border: 1px solid var(--border-light); }
+        .ai-table th { background: var(--table-th-bg); color: var(--table-th-text); text-align: left; padding: 15px; border-bottom: 1px solid var(--border-light); font-weight: 800; letter-spacing: 0.5px; word-spacing: 2.5px; }
+        .ai-table td { padding: 15px; border-bottom: 1px solid var(--border-light); vertical-align: top; line-height: 1.8; border-right: 1px solid var(--border-light); letter-spacing: 0.5px; word-spacing: 2.5px; }
+        .ai-table td:last-child { border-right: none; }
+        .ai-table tr:last-child td { border-bottom: none; }
+        .ai-table-footer td { font-weight: 600; background: var(--table-footer-bg); font-style: italic; color: var(--table-th-text); }
+
+        /* FOOTER */
+        .elegant-footer { max-width: 1050px; margin: 40px auto 40px auto; text-align: center; }
+        .elegant-footer-disclaimer { background: var(--disclaimer-bg); border: 1px solid #fde68a; border-left: 5px solid var(--joyful-orange-brand); padding: 25px 30px; border-radius: 20px; text-align: left; font-size: 14.5px; color: #92400e; box-shadow: var(--shadow-soft); line-height: 1.8; margin-bottom: 25px; letter-spacing: 0.5px; word-spacing: 2.5px; }
+        [data-theme="dark"] .elegant-footer-disclaimer { color: #fde68a; border-color: #92400e; }
+        .about-developer { background: var(--white); border: 1px solid var(--border-light); border-radius: 20px; padding: 25px; box-shadow: var(--shadow-soft); }
+        .about-developer h4 { color: var(--heading-color); font-weight: 800; text-transform: uppercase; letter-spacing: 2.5px; word-spacing: 3px; font-size: 14px; margin: 0 0 15px 0; }
+        .elegant-footer-links { display: flex; justify-content: center; gap: 20px; font-weight: 700; text-transform: uppercase; font-size: 13px; letter-spacing: 1.5px; word-spacing: 2px; }
+        .elegant-footer-links a { color: var(--accent-blue); text-decoration: none; border-bottom: 2px solid transparent; padding-bottom: 2px; transition: 0.2s; }
+        .elegant-footer-links a:hover { color: var(--heading-color); border-bottom-color: var(--heading-color); }
+
+    </style>
 </head>
 <body>
 
-  <div class="magic-box">
-    <h2>The Application Reader</h2>
-    <p class="instruction-text">Review your candidates easily. Just paste the published link and enter the row.</p>
+<button class="theme-toggle" onclick="toggleTheme()" id="btnThemeToggle" title="Toggle Dark/Light Mode">
+    <span id="themeIcon">🌙</span>
+</button>
+
+<button class="btn-toggle-ai" onclick="toggleAiPolicy()" id="btnAiToggle">View AI Policy</button>
+<div class="ai-panel" id="aiPanel">
+    <div class="drawer-header ai-header">
+        <h2>Global Admissions Committee 2026<br>AI Use Policy Guide</h2>
+        <button class="close-drawer" onclick="toggleAiPolicy()">×</button>
+    </div>
+    <div class="rubric-content">
+        
+        <div class="rubric-section ai-section">
+            <div class="rubric-rule ai-rule" style="background: var(--white);">
+                <p>The MCN Admissions Team acknowledges that artificial intelligence tools are widely accessible and commonly used by students for writing support. This policy does not prohibit the responsible use of such tools. Instead, it establishes clear boundaries to ensure that all submitted applications reflect the applicant’s own thinking, experiences, and ideas.</p>
+                <p><strong>✅ AI may be used as a supplementary editing tool.</strong> Acceptable uses include correcting grammar, improving clarity, refining sentence flow, or adjusting structure. These forms of assistance are comparable to using proofreading software or seeking language support.</p>
+                <p><strong>❌ AI may not be used to generate the substance of an application.</strong> This includes developing project ideas, constructing arguments, producing reflections, or shaping the intellectual core of responses. The originality, reasoning, and insight presented in the application must belong to the student.</p>
+                <p>When evaluating applications, reviewers must assess two dimensions:</p>
+                <ol style="font-size: 14px; line-height: 1.8; margin-bottom: 10px; color: var(--text-dark); font-weight: 500; letter-spacing: 0.5px; word-spacing: 2.5px;">
+                    <li>The nature of AI use: whether it appears limited to language refinement or extends to idea generation and substantive content.</li>
+                    <li>The extent of AI use: whether it appears in isolated sections or consistently throughout the application.</li>
+                </ol>
+                <p>The purpose of this policy is to preserve authenticity and fairness while recognizing that language support tools may be used responsibly.</p>
+            </div>
+        </div>
+
+        <div class="rubric-section ai-section">
+            <h4>Red Flags and Green Flags</h4>
+            <p style="font-size: 14px; margin-bottom: 20px; font-style: italic; color: var(--text-muted); letter-spacing: 0.5px; word-spacing: 2.5px;">Reviewers should rely on pattern recognition across the full application rather than isolated phrases. The indicators below are intended to guide judgment, not replace it.</p>
+            
+            <h5 style="color: var(--text-dark); margin: 0 0 12px 0; font-size: 15px; letter-spacing: 0.5px; word-spacing: 2.5px;">A. Assessing Whether AI Was Used for Substance or Only Language Refinement</h5>
+            <table class="ai-table">
+                <tr>
+                    <th>Green Flags — Likely Supplementary Editing Only</th>
+                    <th>Red Flags — Likely Substantive AI Reliance</th>
+                </tr>
+                <tr>
+                    <td>Clear references to personal experiences, communities, or institutions.</td>
+                    <td>Repeated restatement of the same idea using different synonyms without adding depth.</td>
+                </tr>
+                <tr>
+                    <td>Specific examples with concrete details rather than abstract descriptions.</td>
+                    <td>Overuse of broad, vague, abstract terminology without specific examples.</td>
+                </tr>
+                <tr>
+                    <td>Reflections that demonstrate nuance, self-awareness, or lessons learned.</td>
+                    <td>Highly polished but generic responses that could apply to any context.</td>
+                </tr>
+                <tr>
+                    <td>Natural variation in tone and structure across responses.</td>
+                    <td>Uniform paragraph structure across all answers.</td>
+                </tr>
+                <tr>
+                    <td>Minor imperfections or stylistic inconsistencies that reflect authentic writing.</td>
+                    <td>Lack of personal voice, local context, or concrete detail.</td>
+                </tr>
+                <tr class="ai-table-footer">
+                    <td>These features suggest that the applicant’s ideas are original, even if the language appears polished.</td>
+                    <td>These patterns may indicate that AI was used to generate or heavily shape the substance of the application.</td>
+                </tr>
+            </table>
+
+            <h5 style="color: var(--text-dark); margin: 30px 0 12px 0; font-size: 15px; letter-spacing: 0.5px; word-spacing: 2.5px;">B. Assessing Whether AI Was Used Throughout or in Limited Portions</h5>
+            <table class="ai-table">
+                <tr>
+                    <th>Indicators of Limited Use</th>
+                    <th>Indicators of Extensive Use</th>
+                </tr>
+                <tr>
+                    <td>One or two responses noticeably more refined than others.</td>
+                    <td>Consistently uniform tone across all responses.</td>
+                </tr>
+                <tr>
+                    <td>Shifts in tone between sections.</td>
+                    <td>Similar sentence rhythm and structure throughout the application.</td>
+                </tr>
+                <tr>
+                    <td>Mostly grounded, authentic responses with isolated formal passages.</td>
+                    <td>Multiple abstract and vague answers.</td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td>Lack of variation in vocabulary or expression style.</td>
+                </tr>
+                <tr class="ai-table-footer">
+                    <td>This pattern suggests that AI may have been used selectively for editing purposes.</td>
+                    <td>This pattern suggests sustained reliance rather than occasional editing support.</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="rubric-section ai-section">
+            <h4>Reviewer Decision Framework</h4>
+            <div class="rubric-rule ai-rule" style="background: var(--white);">
+                <p>For each application, reviewers must select one of the following four options in the review sheet (the drop-down menu for the question, <strong>“Overall, do the applicant’s responses seem AI-generated?”</strong>):</p>
+                <ol style="font-size: 14px; line-height: 1.8; margin-bottom: 0; color: var(--text-dark); letter-spacing: 0.5px; word-spacing: 2.5px;">
+                    <li><strong>Option 1:</strong> Yes, the responses seem completely AI-generated and the ideas seem unoriginal.</li>
+                    <li><strong>Option 2:</strong> Yes, AI has been used for the majority of the application but only to enhance language and grammar; the ideas seem original.</li>
+                    <li><strong>Option 3:</strong> Yes, AI has been used for a short portion of the application but only to enhance language and grammar; the ideas seem original.</li>
+                    <li><strong>Option 4:</strong> No, the student’s responses seem completely original without any apparent use of AI.</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="rubric-section ai-section">
+            <h4>Decision Guide</h4>
+            <table class="ai-table">
+                <tr>
+                    <th>Observed Pattern</th>
+                    <th>Nature of Ideas</th>
+                    <th>Extent of AI Use</th>
+                    <th>Select</th>
+                </tr>
+                <tr>
+                    <td>Generic, repetitive, lacking specificity</td>
+                    <td>Ideas appear unoriginal</td>
+                    <td>Used throughout</td>
+                    <td>Option 1</td>
+                </tr>
+                <tr>
+                    <td>Clear original ideas; language uniformly polished</td>
+                    <td>Ideas seem original</td>
+                    <td>Majority of responses</td>
+                    <td>Option 2</td>
+                </tr>
+                <tr>
+                    <td>Strong authenticity overall with isolated polished sections</td>
+                    <td>Ideas seem original</td>
+                    <td>Limited portion</td>
+                    <td>Option 3</td>
+                </tr>
+                <tr>
+                    <td>Consistent authentic voice and specificity</td>
+                    <td>Ideas seem original</td>
+                    <td>No visible indicators</td>
+                    <td>Option 4</td>
+                </tr>
+            </table>
+            <p style="font-size:14px; margin-top:15px; font-weight: 700; text-align: center; color: var(--heading-color); letter-spacing: 0.5px; word-spacing: 2.5px;">Reviewers must base their selection on the overall pattern of the application rather than a single sentence or paragraph.</p>
+        </div>
+
+        <div class="rubric-section ai-section">
+            <h4>Examples</h4>
+            <div class="rubric-rule ai-rule">
+                <p><strong>Example 1 — Likely Fully AI-Generated (Select Option 1)</strong><br>
+                "My initiative seeks to create sustainable and transformative impact by empowering marginalized communities through innovative and scalable solutions that foster systemic change and long-term resilience."<br>
+                <span style="color:var(--text-muted); font-style: italic;">This response relies heavily on abstract language and broad claims without concrete detail or personal grounding.</span></p>
+            </div>
+            <div class="rubric-rule ai-rule">
+                <p><strong>Example 2 — Majority Language Enhancement (Select Option 2)</strong><br>
+                "In my second year at university, I noticed that many first-generation students struggled to navigate academic requirements. I plan to create a peer mentorship network that offers structured workshops and simplified guides to reduce confusion and improve retention."<br>
+                <span style="color:var(--text-muted); font-style: italic;">The idea is specific and grounded. If similar polish appears consistently across the application, Option 2 should be selected.</span></p>
+            </div>
+            <div class="rubric-rule ai-rule">
+                <p><strong>Example 3 — Limited Editing Support (Select Option 3)</strong><br>
+                “I started a small tutoring group after realizing many of my classmates were struggling with calculus. At first, we simply met to review assignments together, but over time it developed into a more organized peer-support network that improved both confidence and performance. Through this experience, I came to better understand the importance of accessible academic support structures within university communities.”<br>
+                <span style="color:var(--text-muted); font-style: italic;">This paragraph is clearly rooted in a specific personal experience, but the structure and phrasing are noticeably more polished than the applicant’s typical informal tone elsewhere.</span></p>
+            </div>
+            <div class="rubric-rule ai-rule">
+                <p><strong>Example 4 — Fully Original (Select Option 4)</strong><br>
+                "When heavy rains damaged several homes in my area, I organized classmates to collect supplies. We did not have a plan at first, and we made mistakes, but the experience showed me how unprepared we were. That is why I want to create a campus emergency response training group."<br>
+                <span style="color:var(--text-muted); font-style: italic;">This response demonstrates specificity, lived experience, and authentic reflection.</span></p>
+            </div>
+        </div>
+
+        <div class="rubric-section ai-section" style="border-bottom: none;">
+            <h4>Final Guidance</h4>
+            <div class="rubric-rule ai-rule" style="background: var(--white); border-left-color: #f59e0b !important;">
+                <p>AI detection requires careful judgment. <strong>Polished writing alone should not be penalized, and such applications must not be rejected.</strong> The determining factor is originality.</p>
+                <p>If the ideas, reasoning, and insight clearly originate from the applicant, minor editing assistance is acceptable. If originality appears compromised or the application lacks authentic substance, it must be marked accordingly.</p>
+                <p>This policy is intended to ensure fairness, protect authenticity, and uphold the integrity of the Millennium Fellowship admissions process.</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<button class="btn-toggle-rubric" onclick="toggleRubric()" id="btnRubricToggle">View Official Rubric</button>
+<div class="rubric-panel" id="rubricPanel">
+    <div class="drawer-header rubric-header">
+        <h2>Official Evaluation Rubric</h2>
+        <button class="close-drawer" onclick="toggleRubric()">×</button>
+    </div>
+    <div class="rubric-content">
+        <div class="rubric-section">
+            <h4>Part 1: Project Description & SDG</h4>
+            <div class="rubric-rule">
+                <p><strong>Clarity & Problem Identification (1.1 - 1.3)</strong></p>
+                <p><span class="score-badge s5">5 - Highly Agree</span> Candidate effectively identifies a problem that relates to at least one SDG and offers a compelling response through their project. Description is highly clear and uses simple language as if explaining to a friend. Avoids all buzzwords.</p>
+                <p><span class="score-badge s4">4 - Agree</span> Candidate identifies a problem related to at least one SDG, but with some lack of clarity or specificity. They offer a reasonably compelling response to that problem. Description is clear and easy to understand. Mostly uses simple language, though it may include 1-2 minor technical terms that do not hinder comprehension.</p>
+                <p><span class="score-badge s3">3 - Unsure</span> Description is generally understandable but lacks consistency in clarity. Uses some buzzwords or technical terms that may confuse a non-expert reader.</p>
+                <p><span class="score-badge s2">2 - Disagree</span> Candidate's problem statement lacks clarity or fails to address a significant issue related at least one SDG or their project is not a compelling response to the problem identified. Description is vague or poorly structured. Overuses buzzwords or unexplained technical language, making it difficult for a non-expert to follow.</p>
+                <p><span class="score-badge s1">1 - Highly Disagree</span> Candidate does not clearly identify a problem or fails to relate it to at least one SDG or offers a poor response to the problem identified. Phrases answers in future uncertainity like "can do", "we can try", "will try to". Description is unclear, confusing, or inaccessible. Heavily relies on jargon and buzzwords, with little to no effort to simplify or explain ideas.</p>
+            </div>
+            
+            <div class="rubric-rule">
+                <p><strong>Number of Lives Impacted (1.9 & 2)</strong></p>
+                <p><span class="score-badge s5">5 - Highly Agree</span> Candidate provides a specific, well-reasoned number based on concrete project plans and target groups. They demonstrate understanding of potential impact limitations and provide justification for their estimate.</p>
+                <p><span class="score-badge s4">4 - Agree</span> Candidate provides a reasonable number with some explanation of how they arrived at it. However, they may lack details about target groups or project reach.</p>
+                <p><span class="score-badge s3">3 - Unsure</span> Candidate expresses uncertainity about number of lives impacted or avoids giving speific estimate. They may need furhter guidance or clarification on how to quantify impact.</p>
+                <p><span class="score-badge s2">2 - Disagree</span> Candidate provides an unrealistic number without justification or contradicts other information in their application. They may need to refine their project goals or impact measurement strategy.</p>
+                <p><span class="score-badge s1">1 - Highly Disagree</span> Candidate claims their project will have no positive impact or even suggests potential negative consequences. This raises concerns about project feasibility and alignment with program goals.</p>
+            </div>
+            
+            <div class="rubric-rule">
+                <p><strong>SDG & UNAI Principles (2.1 & 2.2)</strong></p>
+                <p><span class="score-badge s5">5 - Highly Agree</span> Candidate clearly identifies a specific SDG and provides a convincing explanation of how their work directly addresses its core objectives and targets. They demonstrate a deep understandng of the selected SDG and its relevance to their work. Candidate clearly and explicitly demonstrates a strong connection between their work and a specific UN Academic Impact Principle, citing relevant details and objectives. They show a deep understanding of the principle and how their work contributes to its goals.</p>
+                <p><span class="score-badge s4">4 - Agree</span> Candidate identifies a relevant SDG and makes a reasonable connection to their work, but the explanation lacks depth or specificity. They demonstrate some understanding of the chosen SDG but could elaborate on the specific targets their work addresses. Candidate acknowledges the UN Academic Impact Principles or is unable to clearly articulate a connection between their work and a UN Academic Impact Principle, but the explanation lacks specifics or depth. They could benefit from providing more concrete examples or elaborating on their understanding.</p>
+                <p><span class="score-badge s3">3 - Unsure</span> Candidate identifies a connection to the SDGs but is unsure which one best aligns with their work or provides a vague connection. They may need further guidance or information to identify the most relevant SDG. Candidate is unsure of the specific UN Academic Impact connection between their work and any principle. They may need further resources or guidance.</p>
+                <p><span class="score-badge s2">2 - Disagree</span> Candidate identifies an SDG that is not directly relevant to their work or fails to explain the connection convincingly. They demonstrate limited understanding of the SDGs or their relationship to their work. Candidate does not see a connection between their work and any UN Academic Impact Principles, potentially due to a misunderstanding of the principles or their own work's focus. Clarification and additional information may be needed.</p>
+                <p><span class="score-badge s1">1 - Highly Disagree</span> Candidate's work has no connection to any SDG or actively rejects the relelance of SDGs despite potential connections. They demonstrate a clear misunderstanding or disinterest in the SDGs. Candidate's work explicitly refutes any connection between their work and the UN Academic Impact Principles, potentially demonstrating a lack of awareness or alignment with the goals. Further exploration of their motivations and understanding is required.</p>
+            </div>
+        </div>
+
+        <div class="rubric-section">
+            <h4>Part 1: Proximity to Issue</h4>
+            <div class="rubric-rule">
+                <p><strong>Community Connection (2.2)</strong></p>
+                <p><span class="score-badge s5">5 - Highly Agree</span> Candidate Clearly demonstrates strong personal connection to the community, actively involved as a member or through deep, impactful relationships. (To note: Extensive personal stories, concrete examples of involvement, clear understanding of community dynamics).</p>
+                <p><span class="score-badge s4">4 - Agree</span> Candidate Shows some connection to the community, either through past experiences or ongoing interactions (Examples of involvement, understanding of community needs, but lacks depth or current engagement).</p>
+                <p><span class="score-badge s3">3 - Unsure</span> Unclear level of connection to the community, lacks specific details or offers conflicting information (Vague statements, limited understanding of community dynamics, no clear evidence of engagement).</p>
+                <p><span class="score-badge s2">2 - Disagree</span> Candidate does not demonstrate any clear connection to the community, suggests involvement was superficial or not impactful. (No examples, dismissive language about the community, prioritizes external perspectives).</p>
+                <p><span class="score-badge s1">1 - Highly Disagree</span> Candidate has no connection to the community, expresses biased vies and demonstrates lack of understanding and empathy. (Harmful stereotypes, insensitive language, clear disregard for community perspectives).</p>
+            </div>
+        </div>
+
+        <div class="rubric-section">
+            <h4>Part 2: You as a Leader</h4>
+            
+            <div class="rubric-rule">
+                <p><strong>Personal Motivation - Thoughtful/Emotional Investment (Q1)</strong></p>
+                <p><span class="score-badge s5">5 - Highly Agree</span> The candidate demonstrates a clear and compelling personal story that explains their interest in social impact.</p>
+                <p><span class="score-badge s4">4 - Agree</span> The candidate shares a personal experience that deeply connects to their chosen social issue.</p>
+                <p><span class="score-badge s3">3 - Unsure</span> The candidate mentions personal experiences, but the link to social impact motivation is not fully developed.</p>
+                <p><span class="score-badge s2">2 - Disagree</span> The candidate mentions personal experiences, but they are not relevant to their chosen social issue.</p>
+                <p><span class="score-badge s1">1 - Highly Disagree</span> The candidate does not mention any personal experiences or motivations for their interest in social impact.</p>
+            </div>
+            
+            <div class="rubric-rule">
+                <p><strong>Personal Motivation - Genuine Passion (Q1)</strong></p>
+                <p><span class="score-badge s5">5 - Highly Agree</span> Clearly articulates a deep, personal "why" behind their work. The passion feels lived-in and authentic.</p>
+                <p><span class="score-badge s4">4 - Agree</span> Explains interest in the fellowship and its social impact clearly and sincerely. Shows strong, genuine motivation, though the personal connection may not be deeply explored.</p>
+                <p><span class="score-badge s3">3 - Unsure</span> States reasons for applying that show some interest and alignment with the fellowship, but the personal "why" remains surface-level or underdeveloped.</p>
+                <p><span class="score-badge s2">2 - Disagree</span> Reasons for applying feel generic or vague. Motivation appears weak or unclear, with limited connection to social impact or personal values.</p>
+                <p><span class="score-badge s1">1 - Highly Disagree</span> Motivation is unclear or primarily focused on résumé-building, credentials, or external rewards, with little to no indication of personal or social commitment.</p>
+            </div>
+            
+            <div class="rubric-rule">
+                <p><strong>MCN Values & Fellowship (Q2)</strong></p>
+                <p><span class="score-badge s5">5 - Highly Agree</span> The candidate articulates how their own values align with the program's values and aslo outlines specific ways they will engage with the program's resources and opportunities.</p>
+                <p><span class="score-badge s4">4 - Agree</span> The candidate mentions the program's values and also contributing to the program, but the connection to their own motivation is unclear and their plans are vague or unspecific.</p>
+                <p><span class="score-badge s3">3 - Unsure</span> The candidate mentions the program, but their focus is primarily on personal benefits or outcomes and focuses primarily on receiving benefits from the program with little mention of contribution.</p>
+                <p><span class="score-badge s1">1/2 - Disagree</span> The candidate demonstrates little to no knowledge of the program's values or mission AND does not demonstrate a connection between the fellowship and their social impact goals.</p>
+            </div>
+            
+            <div class="rubric-rule">
+                <p><strong>Leadership & Teamwork - Empathy & Humility (Q3)</strong></p>
+                <p><span class="score-badge s5">5 - Highly Agree</span> The candidate clearly describes their role and responsibilities as a leader and their actions show genuine consideration for others' feelings and perspectives.</p>
+                <p><span class="score-badge s4">4 - Agree</span> The candidate mentions a leadership experience and mentions relevant MCN value, but the details are vague or incomplete and their demonstration is unclear or underdeveloped.</p>
+                <p><span class="score-badge s3">3 - Unsure</span> The candidate mentions leadership, but it's unclear if they were in a true leadership position and the actions are primarily focused on achieving results or gaining recognition.</p>
+                <p><span class="score-badge s1">1/2 - Disagree</span> The candidate does not provide any examples of leadership experience and their actions contradict or undermine MCN Values.</p>
+            </div>
+            
+            <div class="rubric-rule">
+                <p><strong>Community Mindset (Q3)</strong></p>
+                <p><span class="score-badge s5">5 - Highly Agree</span> Expresses a strong desire to collaborate with and learn from other Fellows. Values the "we" over the "I".</p>
+                <p><span class="score-badge s4">4 - Agree</span> Recognizes the importance of the fellowship community and mentions specific ways they hope to engage.</p>
+                <p><span class="score-badge s3">3 - Unsure</span> The candidate's response does not reflect their ideas on teamwork and collaboration.</p>
+                <p><span class="score-badge s2">2 - Disagree</span> Focuses almost entirely on personal gain or individual project success.</p>
+                <p><span class="score-badge s1">1 - Highly Disagree</span> Candidate does not lean toward teamwork or community values.</p>
+            </div>
+            
+        </div>
+
+        <div class="rubric-section" style="border-bottom: none;">
+            <h4>Part 3: Overview Checks</h4>
+            <div class="rubric-rule">
+                <p><strong>Final Red Flags (Yes/Maybe/No)</strong></p>
+                <p><span class="score-badge s-yn">Ethics (Person)</span> Does something in this student's personal statements lead you to question their ethics? Do you feel you can't quite trust their instincts? If you have any question about this please first ask your fellow team members for insight, and if it still seems unclear ask team MCN.</p>
+                <p><span class="score-badge s-yn">Ethics (Project)</span> Does something about the project this student is working on seem unethical? Does it work with communities in a paternalistic way? If you have any question about this please first ask your fellow team members for insight, and if it still seems unclear ask team MCN or mark it as a maybe.</p>
+                <p><span class="score-badge s-yn">Political</span> Is the work this student is doing politically sensitive?</p>
+                <p><span class="score-badge s-yn">Unique Project</span> Is this applicant's project a very unique, extraordinary. and outstanding for MCN to take note of?</p>
+                <p><span class="score-badge s-yn">Unique Emotion</span> Is this applicant's emotional investment responses a very unique, extraordinary, and outstanding for MCN to take note of?</p>
+                <p><span class="score-badge s-yn">Tech for Impact</span> Is this candidate Using Tech for Impact? (e.g the use of Al, robotics, other emerging technologies, digital products like mobile apps, websites, software, hardware, devices, etc in advancing the SDGs or UNAI Principles)</p>
+                <p><span class="score-badge s-yn">Public Health</span> Is the candidate working on a public health project?</p>
+                <p><span class="score-badge s-yn">AI Gen</span> Overall, do the applicant's responses seem AI-generated?</p>
+                <p><span class="score-badge s-yn">Ethical Integrity</span> Overall, does the applicant show ethical integrity through their responses?</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container" id="pdfContentArea">
     
-    <div class="input-group">
-      <label>1. Paste your Google Sheet CSV Link here:</label>
-      <input type="text" id="sheetLinkInput" placeholder="https://docs.google.com/spreadsheets/d/e/...">
+    <div class="header">
+        <div class="logo-container">
+            <img src="logo.png.jpg" alt="MCN Logo" class="logo-img" id="officialLogo">
+        </div>
+        <h1 style="margin:0; font-size: 38px; font-weight: 800; letter-spacing: -0.5px; word-spacing: 3px;">Admissions Reviewers Toolkit</h1>
+        <p style="margin:12px 0 0; opacity: 0.95; font-weight: 700; text-transform: uppercase; letter-spacing: 3px; word-spacing: 2px; font-size: 14px; color: #bae6fd;">Developed By Akhyear Mushfiqur Rahman, Millennium Fellow'25 & GAC'26</p>
     </div>
 
-    <div class="input-group">
-      <label>2. Type the candidate's Row Number:</label>
-      <input type="number" id="rowNumberInput" value="2">
+    <div class="setup-grid" id="setupGrid">
+        <div class="field-group">
+            <label>Applicant's Responses Datasheet Link</label>
+            <input type="text" id="sheetLink" placeholder="Paste your Google Sheet link here...">
+        </div>
+        <div class="field-group">
+            <label>Candidate Row No.</label>
+            <input type="number" id="rowNum" value="2">
+        </div>
+        <button class="btn-primary" onclick="loadData()">Fetch</button>
+        <button class="btn-download-draft" onclick="downloadDraftCSV()" id="btnDownload">Draft CSV sheet</button>
+    </div>
+
+    <div id="displayArea">
+        <div class="empty-state">
+            <span class="joyful-emoji">✨</span>
+            <h3>Ready to Discover a Changemaker!</h3>
+            <p style="margin-bottom: 35px;">Start your evaluation session by following the guide below.</p>
+            
+            <div class="onboarding-grid">
+                <div class="onboard-card">
+                    <h4>🚀 Why this toolkit?</h4>
+                    <ul>
+                        <li><strong>Everything in One Place:</strong> The Official Rubric, AI Policy, and Applicant Essays are all on a single screen to prevent distractions.</li>
+                        <li><strong>Easy to Read:</strong> Clean text, organized layouts, and smooth scrolling help reduce eye strain during long evaluation sessions.</li>
+                        <li><strong>Saves You Time:</strong> Automatic formatting and a built-in memory vault ensure you never lose a score and can copy data instantly.</li>
+                    </ul>
+                </div>
+                <div class="onboard-card">
+                    <h4>🛠️ How to use?</h4>
+                    <ol>
+                        <li><strong>Paste & Fetch:</strong> Put your Master Sheet link in the top bar and select the row number you want to evaluate.</li>
+                        <li><strong>Check the Rules:</strong> Use the side buttons to slide out the AI Policy and Official Rubric whenever you need them.</li>
+                        <li><strong>Score the Applicant:</strong> Read the profile and fill out the 28-point assessment board at the bottom.</li>
+                        <li><strong>Save your Draft:</strong> Click <em>Copy Scores to Clipboard</em> to paste into a personal draft sheet, or use <em>Draft CSV Sheet</em> to download a backup before you manually select the options in the official form.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-suite" id="authSuite">
+        <div class="auth-text">
+            <h3>Authenticity Check</h3>
+            <p>Instantly copy this application and open the QuillBot AI Detector.</p>
+        </div>
+        <button class="btn-auth" id="btnQuillbot" onclick="checkAuthenticity()">Check with QuillBot &#8599;</button>
+    </div>
+
+    <div class="nav-buttons" id="navButtons">
+        <button class="nav-btn" onclick="changeRow(-1)">&#8592; Previous</button>
+        <button class="nav-btn" onclick="changeRow(1)">Next &#8594;</button>
+    </div>
+
+    <div class="eval-board" id="evalBoard">
+        <div class="progress-sticky" id="progressSticky">
+            <div class="progress-header">
+                <h3 class="progress-title">Draft Assessment Board</h3>
+                <div class="progress-count"><span id="completedCount">0</span> / 28 Completed</div>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div id="evalContainer"></div>
+        
+        <button class="btn-copy" onclick="copyScores()" id="btnCopyEval">Copy Scores to Clipboard</button>
+        <button class="btn-draft" onclick="saveToDraft()" id="btnDraft">Export to Draft Sheet</button>
+        <button class="btn-pdf" onclick="saveAsPDF()" id="btnPdf">Save Profile as PDF</button>
+
+        <div id="syncCenter" style="margin-top: 40px; padding-top: 35px; border-top: 2px dashed var(--border-light);">
+            <h4 style="color: var(--heading-color); font-size: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 0;">Automated Sheet Sync</h4>
+            <p style="font-size: 14.5px; color: var(--text-muted); line-height: 1.8; margin-bottom: 20px;">
+                Paste your Google Apps Script Web App URL below to magically push all your drafted scores directly into your official spreadsheet in one click.
+            </p>
+            
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <input type="text" id="webhookUrl" placeholder="Paste your script URL ending in /exec..." style="flex: 1; min-width: 250px;">
+                <button class="btn-primary" id="btnSync" onclick="syncToGoogleSheet()" style="background: linear-gradient(135deg, var(--mcn-blue-brand), #5b21b6); width: auto; padding: 18px 30px;">
+                    🚀 Push to Sheet
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="elegant-footer">
+    <div class="elegant-footer-disclaimer">
+        <strong style="font-size: 16px; display: block; margin-bottom: 8px;">⚠️ Disclaimer & Important Notice:</strong> 
+        This toolkit is an independent, personal project developed by an Economics major at the University of Dhaka and is not an officially mandated platform by the Millennium Campus Network. <br><br>
+        Please note that this tool cannot directly modify your official evaluation spreadsheet. It is designed solely to help you generate draft assessments efficiently in a distraction-free environment. You will still need to manually select your final evaluations from the dropdown menus in your actual assigned assessment sheet, using the draft you made here as a guide.
     </div>
     
-    <button onclick="fetchApplication()">Read Application Now</button>
+    <div class="about-developer">
+        <h4>About the Developer</h4>
+        <div class="elegant-footer-links">
+            <a href="https://bd.linkedin.com/in/akhyear-mushfiqur-rahman" target="_blank">🔗 LinkedIn</a>
+            <a href="https://www.millenniumfellows.org/fellow/2025/ud/akhyear-mushfiqur-rahman" target="_blank">🌍 Millennium Fellow Profile</a>
+        </div>
+    </div>
+</div>
+
+<script>
+// THEME TOGGLE LOGIC
+function toggleTheme() {
+    const body = document.body;
+    if (body.getAttribute('data-theme') === 'dark') {
+        body.removeAttribute('data-theme');
+        localStorage.setItem('mcn_theme', 'light');
+        document.getElementById('themeIcon').innerText = '🌙';
+    } else {
+        body.setAttribute('data-theme', 'dark');
+        localStorage.setItem('mcn_theme', 'dark');
+        document.getElementById('themeIcon').innerText = '☀️';
+    }
+}
+
+// Check saved theme on load
+window.addEventListener('DOMContentLoaded', () => {
+    const savedTheme = localStorage.getItem('mcn_theme');
+    if (savedTheme === 'dark') {
+        document.body.setAttribute('data-theme', 'dark');
+        document.getElementById('themeIcon').innerText = '☀️';
+    }
+});
+
+let currentFullText = "";
+let currentApplicantName = "Applicant";
+
+const questions = [
+    "Student is leading or involved in a social impact organization, project, creative initiative, etc.",
+    "Student's description of the project is clear, accessible and easy to understand",
+    "Student presents clear and specific measurable goals and activities",
+    "Project demonstrates potential for sustainability and/or scalability",
+    "Student’s work is genuinely connected to one or more SDGs or UNAI Principles",
+    "Student’s work will offer a contribution to the Fellowship cohort",
+    "Student is close to the people they are trying to help (Proximity)",
+    "Political nature of project: Is the work politically sensitive?",
+    "Ethics of project: Does it seem unethical or paternalistic?",
+    "Q1: Personal experiences shaping interest in social impact (Story)",
+    "Q2: Why become a Millennium Fellow? Future use of distinction",
+    "Q3: Reflection on acting as an empathetic, humble, inclusive leader",
+    "Essay/video responses demonstrate emotional investment and passion",
+    "Student has a genuine passion and personal connection to the work",
+    "Articulates a clear vision for future social impact career/life",
+    "Motivation for joining is related to their proposed project",
+    "Demonstrates real commitment to the program requirements",
+    "Clear understanding and willingness to participate in all aspects",
+    "Does the applicant demonstrate a community mindset?",
+    "Student is driven by values (empathy/humility) over personal importance",
+    "Provides specific examples of demonstrating empathy and humility",
+    "Ethics of person: Do responses lead you to question their ethics?",
+    "Overall, do the responses seem AI-generated? (Option 1-4)",
+    "Overall, does the applicant show ethical integrity?",
+    "Your Overall Rating of the Applicant (1-10)",
+    "Overall, what do you think about this applicant? (Final Decision)",
+    "If you selected 'Reject this Applicant', please share why",
+    "[Optional] Additional comments about this application"
+];
+
+const evalIds = []; 
+for(let i=1; i<=28; i++) { evalIds.push('eval_' + i); }
+
+// RENDER QUESTIONS WITH PSYCHOLOGICAL CHUNKING
+const evalCont = document.getElementById('evalContainer');
+questions.forEach((q, i) => {
+    const num = i + 1;
+    let inputHtml = "";
     
-    <div id="displayArea" class="reading-area">The application story will magically appear here...</div>
-  </div>
+    // Cognitive Load Theory: Chunking into 5 clear sections
+    if(num === 1) evalCont.innerHTML += `<div class="eval-category-title">Part 1: The Project & Impact</div>`;
+    if(num === 8) evalCont.innerHTML += `<div class="eval-category-title">Part 2: Project Ethics</div>`;
+    if(num === 10) evalCont.innerHTML += `<div class="eval-category-title">Part 3: The Leader & MCN Values</div>`;
+    if(num === 22) evalCont.innerHTML += `<div class="eval-category-title">Part 4: Authenticity & Integrity</div>`;
+    if(num === 25) evalCont.innerHTML += `<div class="eval-category-title">Part 5: Final Verdict</div>`;
 
-  <script>
-    /* The Brain of the website */
-    function fetchApplication() {
-      // Catch Point 1: Grab the link and number you typed in the boxes
-      const mySheetLink = document.getElementById("sheetLinkInput").value.trim();
-      const rowWanted = document.getElementById("rowNumberInput").value;
-      const display = document.getElementById("displayArea");
+    if (num === 23) { 
+        inputHtml = `<select id="eval_${num}" class="eval-input eval-tracker"><option value="">Select Option...</option><option value="Option 1">1. Yes, completely AI / unoriginal</option><option value="Option 2">2. Yes, majority AI / original ideas</option><option value="Option 3">3. Yes, short portion AI / original ideas</option><option value="Option 4">4. No, completely original no AI</option></select>`;
+    } else if (num === 25) { 
+        inputHtml = `<select id="eval_${num}" class="eval-input eval-tracker"><option value="">Select Rating...</option>${[10,9,8,7,6,5,4,3,2,1].map(n => `<option value="${n}">${n}</option>`).join('')}</select>`;
+    } else if (num === 26) { 
+        inputHtml = `<select id="eval_${num}" class="eval-input eval-tracker"><option value="">Select Decision...</option><option value="Accept">Accept</option><option value="Waitlist">Waitlist</option><option value="Reject">Reject</option></select>`;
+    } else if (num === 8 || num === 9 || num === 22 || num === 24) { 
+        inputHtml = `<select id="eval_${num}" class="eval-input eval-tracker"><option value="">Select...</option><option value="Yes">Yes</option><option value="Maybe">Maybe</option><option value="No">No</option></select>`;
+    } else if (num >= 27) { 
+        inputHtml = `<textarea id="eval_${num}" class="eval-textarea eval-tracker" placeholder="Enter details..."></textarea>`;
+    } else { 
+        inputHtml = `<select id="eval_${num}" class="eval-input eval-tracker"><option value="">Score...</option><option value="5">5 - Highly Agree</option><option value="4">4 - Agree</option><option value="3">3 - Neutral</option><option value="2">2 - Disagree</option><option value="1">1 - Highly Disagree</option></select>`;
+    }
 
-      // Check if you forgot to paste the link
-      if (mySheetLink === "") {
-        display.innerText = "Please paste your Google Sheet link in the top box first!";
+    evalCont.innerHTML += `<div class="eval-row"><div class="eval-q-text">${num}. ${q}</div>${inputHtml}</div>`;
+});
+
+// PSYCHOLOGY UPGRADE: Hick's Law Color Coding & Zeigarnik Effect Progress Bar
+document.querySelectorAll('.eval-tracker').forEach(item => {
+    item.addEventListener('change', function() {
+        // Color coding
+        this.classList.remove('val-high', 'val-mid', 'val-low', 'val-done');
+        if (this.tagName === 'SELECT') {
+            if (this.value.startsWith('5') || this.value.startsWith('4') || this.value === '10' || this.value === '9' || this.value === '8' || this.value === 'Accept' || this.value === 'Option 4' || this.value === 'No') {
+                this.classList.add('val-high');
+            } else if (this.value.startsWith('3') || this.value === '7' || this.value === '6' || this.value === '5' || this.value === 'Waitlist' || this.value === 'Option 3' || this.value === 'Option 2' || this.value === 'Maybe') {
+                this.classList.add('val-mid');
+            } else if (this.value.startsWith('2') || this.value.startsWith('1') || this.value === '4' || this.value === '3' || this.value === '2' || this.value === '1' || this.value === 'Reject' || this.value === 'Option 1' || this.value === 'Yes') {
+                this.classList.add('val-low');
+            }
+        } else {
+            if(this.value.trim() !== "") this.classList.add('val-done');
+        }
+
+        // Progress Bar
+        let filled = 0;
+        document.querySelectorAll('.eval-tracker').forEach(el => {
+            if (el.value.trim() !== "") filled++;
+        });
+        document.getElementById('completedCount').innerText = filled;
+        document.getElementById('progressFill').style.width = (filled / 28 * 100) + '%';
+    });
+});
+
+function toggleRubric() { document.getElementById('rubricPanel').classList.toggle('open'); }
+function toggleAiPolicy() { document.getElementById('aiPanel').classList.toggle('open'); }
+
+// SENTENCE-CASE ENGINE
+function formatText(str) {
+    if (!str) return "";
+    const alphaStr = str.replace(/[^A-Za-z]/g, '');
+    if (alphaStr.length > 0 && alphaStr === alphaStr.toUpperCase()) {
+        let lower = str.toLowerCase();
+        return lower.replace(/(^\s*\w|[.!?]\s*\w)/g, function(c) {
+            return c.toUpperCase();
+        });
+    }
+    return str;
+}
+
+function loadData() {
+    let link = document.getElementById('sheetLink').value.trim();
+    const rowInput = document.getElementById('rowNum');
+    const row = parseInt(rowInput.value);
+    const output = document.getElementById('displayArea');
+    
+    document.getElementById('authSuite').style.display = "none";
+    document.getElementById('navButtons').style.display = "none";
+    document.getElementById('evalBoard').style.display = "none";
+
+    // Reset Progress
+    document.getElementById('completedCount').innerText = 0;
+    document.getElementById('progressFill').style.width = '0%';
+    document.querySelectorAll('.eval-tracker').forEach(el => { el.value = ""; el.classList.remove('val-high', 'val-mid', 'val-low', 'val-done'); });
+
+    if (!link) {
+        output.innerHTML = "<div class='empty-state animated-entry' style='color:#ef4444;'><span class='joyful-emoji'>🔍</span><h3>Oops! Missing Link</h3><p>Please paste your master datasheet link first.</p></div>";
         return;
-      }
+    }
 
-      display.innerText = "Fetching the story... please wait a second.";
+    if (link.includes('/edit')) { link = link.split('/edit')[0] + '/export?format=csv'; }
 
-      // Send the tool to read your specific link
-      Papa.parse(mySheetLink, {
+    output.innerHTML = "<div class='empty-state animated-entry'><span class='joyful-emoji'>🚀</span><h3>Fetching Records...</h3><p>Gathering the candidate's amazing journey right now.</p></div>";
+
+    Papa.parse(link, {
         download: true,
         header: true,
         complete: function(results) {
-          const allStudents = results.data;
-          
-          // Match the row number properly
-          const actualStudentPlace = rowWanted - 2;
+            const data = results.data;
+            const index = row - 2;
 
-          // Check if the row exists
-          if(actualStudentPlace < 0 || actualStudentPlace >= allStudents.length || !allStudents[actualStudentPlace]["First Name"]) {
-            display.innerText = "Oops! I could not find a full application on that row. Try another number.";
-            return;
-          }
+            if (index < 0 || index >= data.length) {
+                output.innerHTML = "<div class='empty-state animated-entry' style='color:#ef4444;'><span class='joyful-emoji'>🏁</span><h3>End of the Line!</h3><p>Candidate row does not exist. You might have finished the list!</p></div>";
+                document.getElementById('navButtons').style.display = "flex";
+                return;
+            }
 
-          const student = allStudents[actualStudentPlace];
+            const student = data[index];
+            currentFullText = ""; 
+            
+            const firstName = student["First Name"] || "Unknown";
+            const lastName = student["Last Name"] || "Candidate";
+            currentApplicantName = (firstName + "_" + lastName).trim();
 
-          // Glue the story together exactly like you wanted
-          const readableStory = 
-            "Applicant: " + student["First Name"] + " " + student["Last Name"] + "\n" +
-            "University: " + student["University"] + " | Major: " + student["Major"] + "\n" +
-            "Project Name: " + student["Project Name"] + " | Stage: " + student["Stage"] + "\n" +
-            "Target Goal: SDG " + student["SDG"] + "\n\n" +
-            "Project Description:\n" + student["Brief Description"] + "\n\n" +
-            "Impact and Measurement: The project aims to impact " + student["Lives Impacted"] + " lives.\n" +
-            "Success will be measured by: " + student["Impact Measurement"] + "\n\n" +
-            "Personal Motivation (Q1):\n" + student["Q1: Motivation"] + "\n\n" +
-            "Why the Millennium Fellowship (Q2):\n" + student["Q2: Why Fellow?"] + "\n\n" +
-            "Leadership Experience (Q3):\n" + student["Q3: Leadership Value"];
+            let html = "<div class='animated-entry'><h2 style='color:var(--heading-color); margin-bottom: 35px; font-weight: 800; font-size: 32px; letter-spacing: -0.5px; word-spacing: 3px;'>Applicant Profile</h2>";
 
-          // Show the text
-          display.innerText = readableStory;
-        },
-        error: function() {
-          display.innerText = "There was an error reading your link. Make sure you published the Google Sheet as a CSV file!";
+            for (const key in student) {
+                if (student[key] && student[key].trim() !== "") {
+                    let contentText = student[key];
+                    const linkFinder = /(https?:\/\/[^\s]+)/g;
+                    contentText = contentText.replace(linkFinder, '<a href="$1" target="_blank" title="Click to open link">$1</a>');
+                    
+                    let formattedQuestion = formatText(key);
+
+                    html += `<div class="impact-card">
+                                <div class="card-header">
+                                    <h4 class="card-label">${formattedQuestion}</h4>
+                                </div>
+                                <div class="card-body">
+                                    <div class="card-value">${contentText}</div>
+                                </div>
+                             </div>`;
+                    
+                    currentFullText += key + ":\n" + student[key] + "\n\n";
+                }
+            }
+            html += "</div>";
+            output.innerHTML = html;
+            
+            document.getElementById('authSuite').style.display = "flex";
+            document.getElementById('authSuite').classList.add('animated-entry');
+            document.getElementById('navButtons').style.display = "flex";
+            document.getElementById('navButtons').classList.add('animated-entry');
+            document.getElementById('evalBoard').style.display = "block";
+            document.getElementById('evalBoard').classList.add('animated-entry');
+            
+            document.getElementById('btnQuillbot').innerText = "Check with QuillBot \u2197";
+            document.getElementById('btnCopyEval').innerText = "Copy Scores to Clipboard";
         }
-      });
+    });
+}
+
+function checkAuthenticity() {
+    const btn = document.getElementById('btnQuillbot');
+    navigator.clipboard.writeText(currentFullText).then(() => {
+        btn.innerText = "Text Copied! Opening QuillBot...";
+        setTimeout(() => {
+            window.open('https://quillbot.com/ai-content-detector', '_blank');
+            btn.innerText = "Check with QuillBot \u2197";
+        }, 1000);
+    });
+}
+
+function changeRow(step) {
+    const rowBox = document.getElementById('rowNum');
+    let currentRow = parseInt(rowBox.value);
+    let newRow = currentRow + step;
+    if (newRow < 2) newRow = 2;
+    rowBox.value = newRow;
+    loadData();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function copyScores() {
+    const btn = document.getElementById('btnCopyEval');
+    
+    let values = evalIds.map(id => {
+        let val = document.getElementById(id).value;
+        return val.replace(/\n/g, " "); 
+    });
+    
+    const combinedAnswers = values.join("\t");
+    
+    navigator.clipboard.writeText(combinedAnswers).then(() => {
+        btn.innerText = "✓ Saved! Paste directly into your Sheet row";
+        btn.classList.add('btn-reward-anim');
+        setTimeout(() => {
+            btn.innerText = "Copy Scores to Clipboard";
+            btn.classList.remove('btn-reward-anim');
+        }, 3000);
+    });
+}
+
+function saveToDraft() {
+    const row = document.getElementById('rowNum').value;
+    const btn = document.getElementById('btnDraft');
+
+    let values = evalIds.map(id => document.getElementById(id).value.replace(/\n/g, " "));
+    let drafts = JSON.parse(localStorage.getItem('mcn_eval_drafts')) || {};
+
+    drafts[row] = { name: currentApplicantName, scores: values };
+    localStorage.setItem('mcn_eval_drafts', JSON.stringify(drafts));
+
+    btn.innerText = "✓ Added to Draft Memory!";
+    btn.classList.add('btn-reward-anim');
+    
+    setTimeout(() => {
+        btn.innerText = "Export to Draft Sheet";
+        btn.classList.remove('btn-reward-anim');
+    }, 2500);
+}
+
+function downloadDraftCSV() {
+    let drafts = JSON.parse(localStorage.getItem('mcn_eval_drafts')) || {};
+    let rows = Object.keys(drafts).sort((a, b) => parseInt(a) - parseInt(b));
+
+    if (rows.length === 0) {
+        alert("You have not saved any drafts yet! Evaluate a student and click 'Export to Draft Sheet' first.");
+        return;
     }
-  </script>
+
+    let headers = "Row Number,Applicant Name," + Array.from({length: 28}, (_, i) => `Q${i+1}`).join(",") + "\n";
+    let csvContent = headers;
+
+    rows.forEach(row => {
+        let d = drafts[row];
+        let rowData = d.scores.map(v => `"${v}"`).join(",");
+        csvContent += `${row},"${d.name}",${rowData}\n`;
+    });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", "MCN_Evaluations_Draft.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function saveAsPDF() {
+    const btnPdf = document.getElementById('btnPdf');
+    btnPdf.innerText = "Scanning Document... Please Wait";
+    
+    // Hide UI elements
+    document.getElementById('setupGrid').style.display = 'none';
+    document.getElementById('authSuite').style.display = 'none';
+    document.getElementById('navButtons').style.display = 'none';
+    document.getElementById('btnCopyEval').style.display = 'none';
+    document.getElementById('btnDraft').style.display = 'none';
+    document.getElementById('btnRubricToggle').style.display = 'none';
+    document.getElementById('btnAiToggle').style.display = 'none';
+    document.getElementById('progressSticky').style.display = 'none';
+    document.getElementById('btnThemeToggle').style.display = 'none';
+    document.getElementById('syncCenter').style.display = 'none';
+    btnPdf.style.display = 'none';
+
+    document.getElementById('rubricPanel').classList.remove('open');
+    document.getElementById('aiPanel').classList.remove('open');
+
+    const element = document.getElementById('pdfContentArea');
+    const originalBackground = element.style.background;
+    const originalBackdrop = element.style.backdropFilter;
+    const originalShadow = element.style.boxShadow;
+    const originalBorder = element.style.border;
+    
+    element.style.background = '#ffffff'; 
+    element.style.backdropFilter = 'none'; 
+    element.style.boxShadow = 'none'; 
+    element.style.border = 'none';
+
+    const opt = {
+        margin:       0.3,
+        filename:     currentApplicantName + '_MCN_Evaluation.pdf',
+        image:        { type: 'jpeg', quality: 1.0 },
+        html2canvas:  { scale: 2, scrollY: 0, imageTimeout: 15000 },
+        jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+    };
+
+    html2pdf().set(opt).from(element).save().then(() => {
+        // Restore styles and theme
+        element.style.background = originalBackground;
+        element.style.backdropFilter = originalBackdrop;
+        element.style.boxShadow = originalShadow;
+        element.style.border = originalBorder;
+
+        if (document.body.getAttribute('data-theme') === 'dark') {
+            document.body.setAttribute('data-theme', 'dark');
+        }
+
+        document.getElementById('setupGrid').style.display = 'grid';
+        document.getElementById('authSuite').style.display = 'flex';
+        document.getElementById('navButtons').style.display = 'flex';
+        document.getElementById('btnCopyEval').style.display = 'block';
+        document.getElementById('btnDraft').style.display = 'block';
+        document.getElementById('btnRubricToggle').style.display = 'block';
+        document.getElementById('btnAiToggle').style.display = 'block';
+        document.getElementById('progressSticky').style.display = 'block';
+        document.getElementById('btnThemeToggle').style.display = 'flex';
+        document.getElementById('syncCenter').style.display = 'block';
+        btnPdf.style.display = 'block';
+        btnPdf.innerText = "Save Profile as PDF";
+    });
+}
+
+// THE NEW SHEET SYNC ENGINE
+async function syncToGoogleSheet() {
+    const webhookUrl = document.getElementById('webhookUrl').value.trim();
+    const btn = document.getElementById('btnSync');
+    
+    // 1. Gather the saved drafts from the browser's memory
+    let drafts = JSON.parse(localStorage.getItem('mcn_eval_drafts')) || {};
+
+    // Check if there is actually anything saved
+    if (Object.keys(drafts).length === 0) {
+        alert("Your draft memory is empty! Evaluate and save some applicants first.");
+        return;
+    }
+
+    // Check if the tunnel link is pasted
+    if (!webhookUrl) {
+        alert("Please paste your Google Apps Script Web App URL first.");
+        return;
+    }
+
+    // Give a loading animation so you know it is working
+    btn.innerText = "⏳ Syncing... Please wait";
+    btn.style.opacity = "0.7";
+
+    try {
+        // 2. Send the data to Google. We send it as plain text to easily bypass security roadblocks.
+        const response = await fetch(webhookUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(drafts)
+        });
+
+        const result = await response.json();
+
+        // 3. If Google says it worked, celebrate and clear the memory
+        if (result.status === "success") {
+            btn.innerText = "✅ Successfully Pushed!";
+            btn.classList.add('btn-reward-anim');
+            
+            // Wipes the local drafts so you don't accidentally push the same ones twice
+            localStorage.removeItem('mcn_eval_drafts');
+            
+            setTimeout(() => {
+                btn.innerText = "🚀 Push to Sheet";
+                btn.style.opacity = "1";
+                btn.classList.remove('btn-reward-anim');
+            }, 4000);
+        } else {
+            throw new Error("Google Script returned an error.");
+        }
+    } catch (error) {
+        // If the internet drops or the link is bad
+        btn.innerText = "❌ Sync Failed. Try Again.";
+        btn.style.background = "linear-gradient(135deg, var(--danger-red), #b91c1c)";
+        console.error("Sync Error: ", error);
+        
+        setTimeout(() => {
+            btn.innerText = "🚀 Push to Sheet";
+            btn.style.background = "linear-gradient(135deg, var(--auth-purple-brand), #5b21b6)";
+            btn.style.opacity = "1";
+        }, 4000);
+    }
+}
+</script>
 
 </body>
 </html>
